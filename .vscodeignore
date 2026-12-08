@@ -1,0 +1,12 @@
+.vscode/**
+.gitignore
+test/**
+package-lock.json
+*.vsix
+node_modules/**/*.map
+PUBLISHING.md
+node_modules/**/*.html
+node_modules/**/test/**
+node_modules/**/demo/**
+node_modules/**/generate/**
+node_modules/dcmjs/build/dcmjs.es.js

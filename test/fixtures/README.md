@@ -1,0 +1,12 @@
+# Public test data
+
+The files here are from the [pydicom test suite](https://github.com/pydicom/pydicom/tree/main/src/pydicom/data/test_files). They are test fixtures and are excluded from the VSIX.
+
+From the project directory, use the following command to download the optional fixtures before running `npm test`.
+
+```sh
+for file in CT_small.dcm JPEG2000.dcm SC_rgb_rle_2frame.dcm; do
+  curl -fL "https://raw.githubusercontent.com/pydicom/pydicom/main/src/pydicom/data/test_files/$file" \
+    -o "test/fixtures/$file"
+done
+```

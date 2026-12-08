@@ -1,0 +1,81 @@
+{
+  "name": "dicom-ssh-viewer",
+  "displayName": "DICOM SSH Viewer",
+  "description": "Preview DICOM images in VS Code, including files on Remote - SSH hosts.",
+  "version": "0.1.0",
+  "publisher": "tatotux",
+  "author": "Eduardo Uribe (https://github.com/tatotux)",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "dicom",
+    "dcm",
+    "medical-imaging",
+    "remote-ssh"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tatotux/dicom-viewer.git"
+  },
+  "homepage": "https://github.com/tatotux/dicom-viewer#readme",
+  "bugs": {
+    "url": "https://github.com/tatotux/dicom-viewer/issues"
+  },
+  "main": "./src/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "dicomSshViewer.preview",
+        "displayName": "DICOM Viewer",
+        "selector": [
+          {
+            "filenamePattern": "*.[dD][cC][mM]"
+          },
+          {
+            "filenamePattern": "*.[dD][iI][cC][oO][mM]"
+          },
+          {
+            "filenamePattern": "*.[dD][iI][cC]"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "dicomSshViewer.open",
+        "title": "Open File…",
+        "category": "DICOM Viewer"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/dicom.test.js",
+    "package": "vsce package"
+  },
+  "dependencies": {
+    "dcmjs-imaging": "^0.2.6",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^4.1.1"
+  },
+  "overrides": {
+    "adm-zip": "0.6.1",
+    "dcmjs": "0.52.3"
+  }
+}

@@ -1,0 +1,5 @@
+node_modules/
+*.vsix
+test/fixtures/*.dcm
+.DS_Store
+*.log
