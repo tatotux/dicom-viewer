@@ -34,6 +34,7 @@ function viewerHtml({ nonce, cspSource, style, script }) {
       <h2>Image information</h2>
       <dl>
         <dt>Dimensions</dt><dd id="dimensions">—</dd>
+        <dt id="preview-size-label" hidden>Preview size</dt><dd id="preview-size" hidden></dd>
         <dt>Modality</dt><dd id="modality">—</dd>
         <dt>Photometric interpretation</dt><dd id="photometric">—</dd>
         <dt>Transfer syntax</dt><dd id="syntax">—</dd>

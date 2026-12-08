@@ -20,7 +20,7 @@ npm test
 npm run package
 ```
 
-`package.json` already sets `publisher` to `tatotux`, the MIT license, and the source repository `https://github.com/tatotux/dicom-viewer`. The result is `dicom-ssh-viewer-0.1.0.vsix`.
+`package.json` already sets `publisher` to `tatotux`, the MIT license, and the source repository `https://github.com/tatotux/dicom-viewer`. The result is `dicom-ssh-viewer-0.1.3.vsix`.
 
 The `private` flag in `package.json` prevents accidental publication to npm. VS Code Marketplace uses the VSIX.
 

@@ -95,6 +95,12 @@
     if (message.type === 'ready') {
       metadata = message.metadata;
       byId('dimensions').textContent = `${metadata.width} × ${metadata.height} px`;
+      if (metadata.previewWidth !== metadata.width || metadata.previewHeight !== metadata.height) {
+        byId('preview-size-label').hidden = false;
+        const previewSize = byId('preview-size');
+        previewSize.textContent = `${metadata.previewWidth} × ${metadata.previewHeight} px`;
+        previewSize.hidden = false;
+      }
       byId('modality').textContent = metadata.modality || '—';
       byId('photometric').textContent = metadata.photometric || '—';
       byId('syntax').textContent = metadata.transferSyntax || '—';

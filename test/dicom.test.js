@@ -4,11 +4,16 @@ const { join } = require('node:path');
 const { test } = require('node:test');
 const { DicomImage, constants } = require('dcmjs-imaging');
 const { PNG } = require('pngjs');
-const { parseDicom } = require('../src/dicom');
+const { parseDicom, validateDicomFileSize } = require('../src/dicom');
 
 function decodePng(result) {
   return PNG.sync.read(Buffer.from(result.png, 'base64'));
 }
+
+test('accepts exactly 500 MB and rejects files above the limit', () => {
+  assert.doesNotThrow(() => validateDicomFileSize(500_000_000));
+  assert.throws(() => validateDicomFileSize(500_000_001), /500 MB preview limit/);
+});
 
 test('renders the requested frame and applies window width and level', async () => {
   const transferSyntax = constants.TransferSyntax.ExplicitVRLittleEndian;
@@ -40,11 +45,79 @@ test('renders the requested frame and applies window width and level', async () 
 
   assert.deepEqual(original.window, { width: 256, level: 128 });
   assert.deepEqual(adjusted.window, { width: 20, level: 10 });
-  assert.equal(decodePng(original).data[0], 0);
+  const originalPreview = decodePng(original);
+  assert.equal(originalPreview.height, 2);
+  assert.equal(originalPreview.data[0], 0);
   assert.equal(decodePng(next).data[0], 255);
   assert.ok(decodePng(adjusted).data[4] > decodePng(original).data[4]);
   await assert.rejects(dicom.render(2), /out of range/);
   await assert.rejects(dicom.render(0, { width: 0, level: 10 }), /width of at least 1/);
+});
+
+test('renders an 18-megapixel native frame as a scaled preview', async () => {
+  const width = 5000;
+  const height = 3600;
+  const pixels = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++) {
+    pixels.fill(255, y * width + width / 2, (y + 1) * width);
+  }
+  const syntax = constants.TransferSyntax.ExplicitVRLittleEndian;
+  const dataset = new DicomImage({
+    _vrMap: { PixelData: 'OB' },
+    Rows: height,
+    Columns: width,
+    SamplesPerPixel: 1,
+    BitsAllocated: 8,
+    BitsStored: 8,
+    HighBit: 7,
+    PixelRepresentation: 0,
+    PhotometricInterpretation: 'MONOCHROME2',
+    WindowWidth: 256,
+    WindowCenter: 128,
+    PixelData: [pixels.buffer]
+  }, syntax).getDenaturalizedDataset();
+
+  const dicom = parseDicom(new Uint8Array(dataset));
+  assert.equal(dicom.metadata.width, width);
+  assert.equal(dicom.metadata.height, height);
+  assert.equal(dicom.metadata.previewWidth, 4096);
+  assert.equal(dicom.metadata.previewHeight, 2949);
+  const image = decodePng(await dicom.render(0));
+  assert.equal(image.width, 4096);
+  assert.equal(image.height, 2949);
+  assert.equal(image.data[0], 0);
+  assert.equal(image.data[4095 * 4], 255);
+});
+
+test('keeps a one-pixel line that nearest-neighbor sampling would skip', async () => {
+  const width = 5000;
+  const height = 4;
+  const pixels = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++) {
+    pixels[y * width + 2] = 255;
+  }
+  const syntax = constants.TransferSyntax.ExplicitVRLittleEndian;
+  const dataset = new DicomImage({
+    _vrMap: { PixelData: 'OB' },
+    Rows: height,
+    Columns: width,
+    SamplesPerPixel: 1,
+    BitsAllocated: 8,
+    BitsStored: 8,
+    HighBit: 7,
+    PixelRepresentation: 0,
+    PhotometricInterpretation: 'MONOCHROME2',
+    WindowWidth: 256,
+    WindowCenter: 128,
+    PixelData: [pixels.buffer]
+  }, syntax).getDenaturalizedDataset();
+
+  const image = decodePng(await parseDicom(new Uint8Array(dataset)).render(0));
+  let brightest = 0;
+  for (let x = 0; x < image.width; x++) {
+    brightest = Math.max(brightest, image.data[x * 4]);
+  }
+  assert.ok(brightest > 0);
 });
 
 test('rejects files without a displayable image', () => {

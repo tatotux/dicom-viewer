@@ -2,7 +2,7 @@
   "name": "dicom-ssh-viewer",
   "displayName": "DICOM SSH Viewer",
   "description": "Preview DICOM images in VS Code, including files on Remote - SSH hosts.",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "publisher": "tatotux",
   "author": "Eduardo Uribe (https://github.com/tatotux)",
   "license": "MIT",

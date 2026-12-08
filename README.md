@@ -10,7 +10,9 @@ Open DICOM images in a read-only VS Code editor, including files in a Remote - S
 - For grayscale images, use **Width** and **Level** to adjust contrast and brightness, and **Reset** to restore the original values.
 - For multi-frame files, use **Previous frame** / **Next frame** or the frame slider.
 
-The viewer opens individual DICOM files. It supports uncompressed images and several compressed transfer syntaxes through [dcmjs-imaging](https://github.com/PantelisGeorgiadis/dcmjs-imaging), including RLE, JPEG, JPEG-LS and JPEG 2000. Unsupported files display an error. Previews are limited to 256 MiB per file and 16 megapixels per frame. This viewer is intended for development and inspection.
+The viewer opens individual DICOM files. It supports uncompressed images and several compressed transfer syntaxes through [dcmjs-imaging](https://github.com/PantelisGeorgiadis/dcmjs-imaging), including RLE, JPEG, JPEG-LS and JPEG 2000. Unsupported files display an error. This viewer is intended for development and inspection.
+
+Large frames are reduced to a preview with up to 4,096 pixels on its longest side, averaging the pixels in each area so thin details are less likely to disappear. **Dimensions** shows the original size and **Preview size** shows the preview. **100%** uses the original dimensions. The file limit is 500 MB (500,000,000 bytes). The workspace host reads the DICOM file into memory and sends the rendered preview to the webview. Frames that require full-size decoding, including compressed frames, are limited to 64 megapixels.
 
 ## Install over Remote - SSH
 

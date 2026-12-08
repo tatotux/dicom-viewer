@@ -1,6 +1,6 @@
 const { randomBytes } = require('node:crypto');
 const vscode = require('vscode');
-const { maxFileBytes, parseDicom } = require('./dicom');
+const { parseDicom, validateDicomFileSize } = require('./dicom');
 const { viewerHtml } = require('./viewer-html');
 
 const viewType = 'dicomSshViewer.preview';
@@ -13,9 +13,7 @@ function activate(context) {
         const document = { uri, dispose() {} };
         try {
           const info = await vscode.workspace.fs.stat(uri);
-          if (info.size > maxFileBytes) {
-            throw new Error('This DICOM file exceeds the 256 MiB preview limit.');
-          }
+          validateDicomFileSize(info.size);
           if (!token.isCancellationRequested) {
             document.image = parseDicom(await vscode.workspace.fs.readFile(uri));
           }
