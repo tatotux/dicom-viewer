@@ -42,3 +42,20 @@ If you fork it or ship something based on it, please keep the copyright notice a
 - [nueve.](https://github.com/tatotux/sudoku): an offline Sudoku PWA.
 - [arduino-lab](https://github.com/tatotux/arduino-lab): a PLC-style block editor and simulator for Arduino Uno.
 - [plc-basics](https://github.com/tatotux/plc-basics): learn PLC programming for free, with a tiny Structured Text simulator in Node.js.
+
+## Install a verified build
+
+Open [Test and package VSIX](https://github.com/tatotux/dicom-viewer/actions/workflows/vsix.yml)
+and select a successful run on `main`. Download the artifact for that commit,
+extract the ZIP and verify the VSIX against the included SHA-256 checksum.
+Then choose **Extensions: Install from VSIX…** in the target VS Code window.
+The workflow keeps the build for 30 days. Marketplace publication is separate.
+
+### Migrating from local-dicom
+
+Check the extension ID on both the local machine and the Remote SSH host.
+Disable `local-dicom.dicom-ssh-viewer` in the target environment before
+installing `tatotux.dicom-ssh-viewer`. They share the same editor and commands.
+Reload the window and open a synthetic test file with **DICOM Viewer**.
+Keep the previous VSIX until you have checked frame navigation and zoom.
+To roll back, disable the new ID, re-enable the previous one and reload.

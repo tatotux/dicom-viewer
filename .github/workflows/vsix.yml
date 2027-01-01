@@ -1,0 +1,36 @@
+name: Test and package VSIX
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --check src/extension.js && node --check src/viewer-html.js && node --check media/viewer.js
+      - run: npm test
+      - run: npm run package
+      - run: python3 scripts/check_vsix.py
+      - name: Keep a verified package for each main revision
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dicom-ssh-viewer-${{ github.sha }}
+          path: |
+            *.vsix
+            *.vsix.sha256
+          if-no-files-found: error
+          retention-days: 30

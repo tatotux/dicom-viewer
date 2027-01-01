@@ -3,3 +3,4 @@ node_modules/
 test/fixtures/*.dcm
 .DS_Store
 *.log
+*.vsix.sha256
