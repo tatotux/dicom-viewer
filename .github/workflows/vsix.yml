@@ -24,6 +24,8 @@ jobs:
       - run: npm test
       - run: npm run package
       - run: python3 scripts/check_vsix.py
+      - name: Render samples using the packaged codecs
+        run: bash scripts/test_package.sh
       - name: Keep a verified package for each main revision
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
